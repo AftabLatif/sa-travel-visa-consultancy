@@ -22,4 +22,13 @@
   // Footer year
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // WhatsApp click tracking (GA4)
+  if (typeof gtag === "function") {
+    document.querySelectorAll('a[href*="wa.me"], a[href*="api.whatsapp.com"]').forEach(function (link) {
+      link.addEventListener("click", function () {
+        gtag("event", "whatsapp_click", { link_url: link.href });
+      });
+    });
+  }
 })();

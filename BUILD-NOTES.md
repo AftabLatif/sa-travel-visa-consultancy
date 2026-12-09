@@ -59,3 +59,22 @@ yugo.pk's homepage section order and visual feel as closely as legitimately poss
    photos he wants added.
 2. **HTTPS certificate** — GitHub issues it automatically once DNS is live; re-check
    https://aftablatif.cv/ until it returns 200.
+
+## Phase 2 — Service pages (SEO/AEO/GEO) — 10 Dec 2026 (~01:42 PKT)
+
+User approved the SEO/AEO/GEO plan. Six new standalone service pages, each with
+meta description, Open Graph tags, direct-answer FAQs (AEO/GEO style) and matching
+FAQPage JSON-LD, WhatsApp CTA, and internal links to the homepage + other services:
+- `air-ticketing.html` — domestic & international tickets, booking steps, fare-quote FAQs.
+- `visit-visa-usa.html` — USA B1/B2 guidance, documents checklist, DS-160 + interview.
+- `visit-visa-uk.html` — UK Standard Visitor visa, checklist, online application + biometrics.
+- `visit-visa-schengen.html` — Schengen short-stay visa, main-destination rule, insurance.
+- `umrah-packages.html` — 10/14/21-day packages, what's included, booking steps.
+- `study-visa.html` — Europe & Turkey, admission first, documents checklist.
+Homepage nav, hero cards, service cards ("Learn more" links) and footer now link to
+the new pages. `sitemap.xml` lists the homepage + all 6 pages. `style.css` gained
+`.page-hero`, `.check-list-light`, `.doc-list`, `.related-grid` styles.
+Content rules kept: NO invented prices (all pages say "Contact on WhatsApp for price"),
+NO fake testimonials, NO licence/DTS/SECP claims, NO visa-approval guarantees
+(every visa page states the embassy decides and no one can guarantee approval),
+NO copied text from yugo.pk or any other site.

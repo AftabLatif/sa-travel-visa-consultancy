@@ -46,18 +46,28 @@ small{color:#555}
 #map{height:280px;margin:10px 0}
 .controls{gap:8px;margin:10px 0}
 @media(max-width:640px){#map{height:220px}.wrap{padding:10px}.hero2{padding:16px 12px}.controls input,.controls select{min-height:42px;padding:9px}.controls label{min-height:42px}.langs .btn{min-height:40px;padding:8px}}
+
+/* search suggestions */
+.searchbox{position:relative;flex:1;min-width:220px}
+.searchbox input{width:100%}
+#suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #d1d5db;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:50;max-height:320px;overflow:auto;display:none}
+#suggest button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f3f4f6;padding:10px 12px;font-size:14px;cursor:pointer}
+#suggest button:hover,#suggest button.sel{background:#ecfdf5}
+#suggest .d{color:#0f766e;font-weight:800;white-space:nowrap}
+#detail:empty{display:none}
+#detail .card{border:2px solid #0f766e;background:#f0fdfa}
 </style></head><body>
 <div class="hero2"><h1 id="t-title">Haram &amp; Madinah Hotel Distance Checker</h1><p id="t-sub">Check how far Makkah hotels really are from Masjid al-Haram and Madinah hotels from Masjid an-Nabawi — real distance with walking time</p>
 <div class="langs"><button class="btn gold" data-langbtn="en" onclick="setLang('en')">English</button> <button class="btn" data-langbtn="ur" onclick="setLang('ur')">اردو</button> <button class="btn" data-langbtn="ar" onclick="setLang('ar')">العربية</button></div></div>
 <div class="wrap">
 <div class="controls">
 <select id="city" onchange="render()"><option value="makkah">Makkah — Masjid al-Haram</option><option value="madinah">Madinah — Masjid an-Nabawi</option></select>
-<input id="q" placeholder="Search hotel name" oninput="render()" style="flex:1;min-width:200px">
+<div class="searchbox"><input id="q" placeholder="Type hotel name..." autocomplete="off" oninput="suggest();render()" onfocus="suggest()"><div id="suggest"></div></div>
 <select id="area" onchange="render()"><option value="">All areas</option></select>
 <label><input type="checkbox" id="elder" onchange="render()"> <span id="t-elder">Elderly-friendly (within 500m)</span></label>
 <select id="maxd" onchange="render()"><option value="99999">Any distance</option><option value="500">≤500m</option><option value="1000">≤1km</option><option value="1500">≤1.5km</option><option value="3000">≤3km</option></select>
 </div>
-<p id="count"></p><div id="map"></div><div id="compare"></div><div id="list" class="grid"></div>
+<p id="count"></p><div id="map"></div><div id="compare"></div><div id="detail"></div><div id="list" class="grid"></div>
 <p><small>Distance = straight-line from hotel coordinates (OpenStreetMap) to Haram / Masjid an-Nabawi centre. Walking route on map (OSRM) shows real road distance when you tap “Route”. Actual gate distance may be less. Data © OpenStreetMap contributors. Tool by SA Travel &amp; Visa Consultancy — WhatsApp +92 321 4331638.</small></p>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -66,7 +76,7 @@ const DATA={"makkah": [{"name": "Al-Maqam al-Sakani Hotel", "lat": 21.420006, "l
 const CENTRE={makkah:[21.4225,39.8262],madinah:[24.4672,39.6112]};
 const WA='923214331638'; let lang='en', compare=[], map, layer;
 const T={ur:{title:'حرم اور مدینہ ہوٹل فاصلہ چیکر',sub:'مکہ کے ہوٹل مسجد الحرام سے اور مدینہ کے ہوٹل مسجد نبوی سے اصل کتنے دور ہیں — سچا فاصلہ، پیدل وقت کے ساتھ',search:'ہوٹل تلاش کریں',elder:'بزرگوں کے لیے (500 میٹر کے اندر)',walk:'پیدل تقریباً',min:'منٹ',shuttle:'⚠ پیدل مشکل ہے — شٹل بس لگے گی',near:'✓ پیدل آسان',pkg:'WhatsApp',share:'شیئر',route:'راستہ',cmp:'موازنہ'},
-en:{title:'Haram & Madinah Hotel Distance Checker',sub:'Check how far Makkah hotels really are from Masjid al-Haram and Madinah hotels from Masjid an-Nabawi — real distance with walking time',search:'Search hotel name',elder:'Elderly-friendly (within 500m)',walk:'Walk',min:'min',shuttle:'⚠ Shuttle needed',near:'✓ Easy walk',pkg:'WhatsApp',share:'Share',route:'Route',cmp:'Compare'},
+en:{title:'Haram & Madinah Hotel Distance Checker',sub:'Check how far Makkah hotels really are from Masjid al-Haram and Madinah hotels from Masjid an-Nabawi — real distance with walking time',search:'Type hotel name...',elder:'Elderly-friendly (within 500m)',walk:'Walk',min:'min',shuttle:'⚠ Shuttle needed',near:'✓ Easy walk',pkg:'WhatsApp',share:'Share',route:'Route',cmp:'Compare'},
 ar:{title:'مدقق مسافة فنادق الحرم والمدينة',sub:'تحقق من بعد فنادق مكة عن المسجد الحرام وفنادق المدينة عن المسجد النبوي — المسافة الحقيقية مع وقت المشي',search:'ابحث عن اسم الفندق',elder:'مناسب لكبار السن (500م)',walk:'مشياً تقريباً',min:'دقيقة',shuttle:'⚠ بعيد للمشي — يلزم حافلة',near:'✓ مشي سهل',pkg:'WhatsApp',share:'مشاركة',route:'الطريق',cmp:'مقارنة'}};
 function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=(l=='en'?'ltr':'rtl');document.getElementById('t-title').textContent=T[l].title;document.getElementById('t-sub').textContent=T[l].sub;document.getElementById('t-elder').textContent=T[l].elder;document.getElementById('q').placeholder=T[l].search;document.querySelectorAll('[data-langbtn]').forEach(b=>b.classList.toggle('gold',b.dataset.langbtn==l));render();}
 function fmt(d){return d<1000?d+' m':(d/1000).toFixed(2)+' km';}
@@ -92,5 +102,21 @@ function render(){const city=document.getElementById('city').value,q=document.ge
   const pkg=encodeURIComponent(`Assalamualaikum, I want an Umrah package with ${h.name} (${city}, ${fmt(h.dist)}). Please send details.`);
   return `<div class="card"><h3>${h.name}</h3><p class="meta"><span class="dist">${fmt(h.dist)}</span> · ${T[lang].walk} ${mins} ${T[lang].min} · <span class="${h.dist>1500?'warn':'ok'}">${h.dist>1500?T[lang].shuttle:T[lang].near}</span>${h.area?' · '+h.area:''}</p><div class="actions"><button class="btn" onclick='route(${JSON.stringify(h)})'>${T[lang].route}</button><button class="btn gold" onclick="toggleCompare('${h.name.replace(/'/g,"\\'")}')">${T[lang].cmp}</button><a class="wa" target="_blank" href="https://wa.me/${WA}?text=${pkg}">${T[lang].pkg}</a><a class="wa" target="_blank" href="https://wa.me/?text=${share}">${T[lang].share}</a></div></div>`;}).join('');
  renderCompare();}
+
+let selectedHotel=null;
+function suggest(){const city=document.getElementById('city').value,q=document.getElementById('q').value.trim().toLowerCase(),box=document.getElementById('suggest');
+ if(!q){box.style.display='none';box.innerHTML='';return;}
+ const hits=DATA[city].filter(h=>h.name.toLowerCase().includes(q)).slice(0,12);
+ if(!hits.length){box.innerHTML='<button type="button">No hotel found</button>';box.style.display='block';return;}
+ box.innerHTML=hits.map(h=>`<button type="button" onclick="pickHotel('${h.name.replace(/'/g,"\\'")}')"><span>${h.name}</span><span class="d">${fmt(h.dist)}</span></button>`).join('');
+ box.style.display='block';}
+function pickHotel(name){const city=document.getElementById('city').value;const h=DATA[city].find(x=>x.name===name);if(!h)return;selectedHotel=h;
+ document.getElementById('q').value=h.name;document.getElementById('suggest').style.display='none';
+ const mins=Math.max(1,Math.round(h.dist/80));
+ const pkg=encodeURIComponent(`Assalamualaikum, I want an Umrah package with ${h.name} (${city}, ${fmt(h.dist)}). Please send details.`);
+ const share=encodeURIComponent(`${h.name} — ${fmt(h.dist)} from ${city=='makkah'?'Masjid al-Haram':'Masjid an-Nabawi'}, walking approx ${mins} min. Checked with SA Travel Hotel Distance Checker. WhatsApp +92 321 4331638`);
+ document.getElementById('detail').innerHTML=`<div class="card"><h3>${h.name}</h3><p class="meta"><span class="dist">${fmt(h.dist)}</span> · ${T[lang].walk} ${mins} ${T[lang].min} · <span class="${h.dist>1500?'warn':'ok'}">${h.dist>1500?T[lang].shuttle:T[lang].near}</span>${h.area?' · '+h.area:''}</p><div class="actions"><button class="btn" onclick='route(${JSON.stringify(h)})'>${T[lang].route}</button><button class="btn gold" onclick="toggleCompare('${h.name.replace(/'/g,"\\'")}')">${T[lang].cmp}</button><a class="wa" target="_blank" href="https://wa.me/${WA}?text=${pkg}">${T[lang].pkg}</a><a class="wa" target="_blank" href="https://wa.me/?text=${share}">${T[lang].share}</a></div></div>`;
+ document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'nearest'});}
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))document.getElementById('suggest').style.display='none';});
 initMap();render();
 </script></body></html>

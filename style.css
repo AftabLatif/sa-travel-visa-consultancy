@@ -82,11 +82,7 @@ h3 { font-size: 1.15rem; margin-bottom: 6px; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--navy); }
 .brand:hover { text-decoration: none; }
-.brand-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 42px; height: 42px; border-radius: 10px;
-  background: var(--navy); color: #fff; font-weight: 800; font-size: 1.05rem; letter-spacing: .02em;
-}
+.brand-logo { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(7,22,40,.25); }
 .brand-text { font-weight: 800; font-size: 1.02rem; line-height: 1.15; }
 .brand-text span { display: block; font-weight: 600; color: var(--teal); font-size: 0.85rem; }
 .nav-toggle {

@@ -294,3 +294,6 @@ h3 { font-size: 1.15rem; margin-bottom: 6px; }
   .related-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
+
+/* mobile-header-fix */
+@media (max-width:760px){.site-header{position:static!important}}
